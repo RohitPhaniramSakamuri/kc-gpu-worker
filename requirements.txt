@@ -1,0 +1,3 @@
+# Pod-side embedding worker deps. torch + CUDA come from the base image.
+sentence-transformers>=3.0
+pyarrow>=15
