@@ -30,6 +30,8 @@ import os
 import sys
 from typing import Any
 
+import runpod
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 _MODELS: dict[str, Any] = {}
@@ -103,7 +105,14 @@ def handler(job: dict) -> dict:
         return {"error": f"{type(exc).__name__}: {exc}"}
 
 
-if __name__ == "__main__":
-    import runpod
-
-    runpod.serverless.start({"handler": handler})
+# MODULE LEVEL on purpose — not inside `if __name__ == "__main__"`.
+#
+# RunPod validates an endpoint by scanning the repo for this call, and it does not look
+# inside the main guard: with the guarded form it refused to deploy with "Could not find
+# runpod.serverless.start() in your repo". This is also the shape RunPod's own template uses.
+#
+# Consequence: importing this module starts the worker, so it is not importable in local dev
+# without the `runpod` package. That is fine — `tests/conformance/test_worker_bundle.py`
+# checks the file's STRUCTURE with the ast module rather than importing it, so the deploy
+# contract is still guarded without dragging a serverless runtime into the test environment.
+runpod.serverless.start({"handler": handler})
